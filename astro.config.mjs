@@ -7,4 +7,8 @@ export default defineConfig({
     defaultLocale: 'ja',
     locales: ['ja', 'en'],
   },
+  image: {
+    // アプリのアイコンは App Store（mzstatic.com）から、ビルド時に取り込んで自サイトから配信する
+    remotePatterns: [{ protocol: 'https', hostname: '**.mzstatic.com' }],
+  },
 });

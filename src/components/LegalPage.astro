@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+
+interface Props {
+  lang: 'ja' | 'en';
+  page: string;
+  label: string;
+  title: string;
+  description: string;
+  /** 制定日・最終更新日などの表示 */
+  meta?: string;
+}
+
+const { lang, page, label, title, description, meta } = Astro.props;
+---
+
+<Base lang={lang} page={page} title={`${title} — CyberTrip`} description={description}>
+  <PageHero label={label} title={title} />
+  <section class="section">
+    <div class="wrap">
+      <article class="legal">
+        {meta && <p class="legal-meta">{meta}</p>}
+        <slot />
+      </article>
+    </div>
+  </section>
+</Base>

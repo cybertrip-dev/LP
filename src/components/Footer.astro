@@ -1,48 +1,57 @@
 ---
 interface Props {
   lang: 'ja' | 'en';
+  jaPath: string;
+  enPath: string;
 }
 
-const { lang } = Astro.props;
+const { lang, jaPath, enPath } = Astro.props;
 const isEn = lang === 'en';
 const base = isEn ? '/en' : '';
+const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="footer-inner">
-    <div>
-      <a href={`${base}/`} class="footer-logo">
-        <span class="logo-mark"><img src="/icon.png" alt="" width="28" height="28" /></span>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href={`${base}/`}>
+        <img src="/icon-192.png" alt="" width="28" height="28" />
         CyberTrip
       </a>
-      <div class="footer-company-info">
-        {isEn ? 'CyberTrip, Inc.' : '株式会社CyberTrip'}
-      </div>
+      <p class="footer-mission">
+        {isEn ? 'Technology for the journey of life.' : '人生という旅に、テクノロジーで寄り添う。'}
+      </p>
+      <p class="footer-company">{isEn ? 'CyberTrip, Inc.' : '株式会社CyberTrip'}</p>
     </div>
-    <div class="footer-links">
-      <div class="footer-links-col">
-        <a href={`${base}/philosophy/`}>Philosophy</a>
-        <a href={`${base}/drift/`}>Drift</a>
-        <a href={`${base}/company/`}>Company</a>
-        <a href={`${base}/news/`}>News</a>
-      </div>
-      <div class="footer-links-col">
-        <a href="mailto:cybertrip.inc@gmail.com">{isEn ? 'Contact' : 'お問い合わせ'}</a>
-        <a href={`${base}/privacy/`}>{isEn ? 'Privacy Policy' : 'プライバシーポリシー'}</a>
-        <a href={`${base}/terms/`}>{isEn ? 'Terms of Service' : '利用規約'}</a>
-        <a href={`${base}/child-safety/`}>{isEn ? 'Child Safety' : '児童安全基準'}</a>
-        <a href={`${base}/external-transmission/`}>{isEn ? 'External Transmission Policy' : '外部送信ポリシー'}</a>
-        <a href={`${base}/notice/`}>{isEn ? 'Public Notice' : '公告'}</a>
-      </div>
-    </div>
+    <nav aria-labelledby="footer-site">
+      <h2 id="footer-site">Site</h2>
+      <ul>
+        <li><a href={`${base}/philosophy/`}>{isEn ? 'Philosophy' : '理念'}</a></li>
+        <li><a href={`${base}/apps/`}>{isEn ? 'Apps' : 'アプリ'}</a></li>
+        <li><a href={`${base}/company/`}>{isEn ? 'Company' : '会社概要'}</a></li>
+        <li><a href={`${base}/news/`}>{isEn ? 'News' : 'お知らせ'}</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-info">
+      <h2 id="footer-info">Information</h2>
+      <ul>
+        <li><a href="mailto:support@cybertrip.jp">{isEn ? 'Contact' : 'お問い合わせ'}</a></li>
+        <li><a href={`${base}/privacy/`}>{isEn ? 'Privacy Policy' : 'プライバシーポリシー'}</a></li>
+        <li>
+          <a href={`${base}/tokushoho/`}>
+            {isEn ? 'Specified Commercial Transactions Act' : '特定商取引法に基づく表記'}
+          </a>
+        </li>
+        <li><a href={`${base}/notice/`}>{isEn ? 'Public Notice' : '公告'}</a></li>
+      </ul>
+    </nav>
   </div>
-  <div class="footer-bottom">
-    <span class="footer-copy">&copy; 2026 CyberTrip, Inc. All rights reserved.</span>
-    <div class="footer-bottom-right">
-      <div class="footer-lang">
-        <a href="/" class:list={[{ active: !isEn }]}>JP</a>
-        <a href="/en/" class:list={[{ active: isEn }]}>EN</a>
-      </div>
+  <div class="wrap footer-bottom">
+    <small>&copy; {year} CyberTrip, Inc.</small>
+    <div class="lang">
+      <a href={jaPath} lang="ja" hreflang="ja" aria-current={isEn ? undefined : 'true'}>JP</a>
+      <span aria-hidden="true">/</span>
+      <a href={enPath} lang="en" hreflang="en" aria-current={isEn ? 'true' : undefined}>EN</a>
     </div>
   </div>
 </footer>

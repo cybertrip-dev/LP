@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import type { StoreApp } from '../lib/apps';
+
+interface Props {
+  apps: StoreApp[];
+  lang: 'ja' | 'en';
+}
+
+const { apps, lang } = Astro.props;
+const isEn = lang === 'en';
+---
+
+<ul class="apps">
+  {
+    apps.map((app, i) => (
+      <li class="reveal" style={`--d: ${Math.min(i, 5) * 90}ms`}>
+        <a class="app" href={app.url} target="_blank" rel="noopener">
+          <Image class="app-icon" src={app.icon} alt="" width={144} height={144} loading="lazy" />
+          <span class="app-body">
+            <span class="app-name">{app.name}</span>
+            {app.tagline && <span class="app-tag">{app.tagline}</span>}
+          </span>
+          <span class="app-go" aria-hidden="true">↗</span>
+          <span class="sr">{isEn ? '(opens the App Store)' : '（App Store で開く）'}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

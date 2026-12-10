@@ -1,47 +1,80 @@
 ---
+import { getNews } from '../lib/news';
+
 interface Props {
   lang: 'ja' | 'en';
-  page?: string;
+  page: string;
+  jaPath: string;
+  enPath: string;
 }
 
-const { lang, page = 'home' } = Astro.props;
+const { lang, page, jaPath, enPath } = Astro.props;
 const isEn = lang === 'en';
 const base = isEn ? '/en' : '';
+
+const nav = [
+  { key: 'philosophy', label: 'Philosophy', ja: '理念' },
+  { key: 'apps', label: 'Apps', ja: 'アプリ' },
+  { key: 'company', label: 'Company', ja: '会社概要' },
+  { key: 'news', label: 'News', ja: 'お知らせ' },
+];
+
+// 全ページ上部の帯は、pinned: true のお知らせがあるときだけ出す
+const pinned = (await getNews()).find((item) => item.data.pinned);
+const announce = pinned && {
+  id: pinned.id,
+  title: isEn ? (pinned.data.title_en ?? pinned.data.title) : pinned.data.title,
+  linkText: isEn ? (pinned.data.link_text_en ?? pinned.data.link_text) : pinned.data.link_text,
+  href: pinned.data.link ? `${base}${pinned.data.link}` : undefined,
+};
 ---
 
-<header class="header header--hero">
-  <a href={`${base}/`} class="logo">
-    <span class="logo-mark"><img src="/icon.png" alt="" width="34" height="34" /></span>
-    CyberTrip
-  </a>
-
-  <nav class="nav-main">
-    <a href={`${base}/philosophy/`} class:list={['nav-link', { active: page === 'philosophy' }]}>
-      Philosophy
+<div class="masthead" data-masthead>
+  {
+    announce && (
+      <div class="announce" data-announce={announce.id}>
+        <span>{announce.title}</span>
+        {announce.href && announce.linkText && <a href={announce.href}>{announce.linkText} →</a>}
+        <button type="button" class="announce-close" aria-label={isEn ? 'Close' : '閉じる'}>
+          ×
+        </button>
+      </div>
+    )
+  }
+  <header class="header wrap">
+    <a class="brand" href={`${base}/`}>
+      <img src="/icon-192.png" alt="" width="28" height="28" />
+      CyberTrip
     </a>
-    <a href={`${base}/drift/`} class:list={['nav-link', { active: page === 'drift' }]}>
-      Drift
-    </a>
-    <a href={`${base}/company/`} class:list={['nav-link', { active: page === 'company' }]}>
-      Company
-    </a>
-    <a href={`${base}/news/`} class:list={['nav-link', { active: page === 'news' }]}>
-      News
-    </a>
-    <div class="nav-lang-mobile">
-      <a href="/" class:list={[{ active: !isEn }]}>JP</a>
-      <a href="/en/" class:list={[{ active: isEn }]}>EN</a>
-    </div>
-  </nav>
-
-  <div class="header-right">
-    <div class="lang-switch">
-      <a href="/" class:list={[{ active: !isEn }]}>JP</a>
-      <a href="/en/" class:list={[{ active: isEn }]}>EN</a>
-    </div>
-  </div>
-
-  <div class="hamburger" aria-label={isEn ? 'Menu' : 'メニュー'}>
-    <span></span><span></span><span></span>
-  </div>
-</header>
+    <nav class="nav" id="site-nav" aria-label={isEn ? 'Main' : 'メインメニュー'}>
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={`${base}/${item.key}/`} aria-current={page === item.key ? 'page' : undefined}>
+                {item.label}
+                {!isEn && <span class="nav-ja">{item.ja}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="lang">
+        <a href={jaPath} lang="ja" hreflang="ja" aria-current={isEn ? undefined : 'true'}>JP</a>
+        <span aria-hidden="true">/</span>
+        <a href={enPath} lang="en" hreflang="en" aria-current={isEn ? 'true' : undefined}>EN</a>
+      </div>
+    </nav>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-controls="site-nav"
+      aria-expanded="false"
+      aria-label={isEn ? 'Open menu' : 'メニューを開く'}
+      data-open={isEn ? 'Open menu' : 'メニューを開く'}
+      data-close={isEn ? 'Close menu' : 'メニューを閉じる'}
+    >
+      <span></span><span></span>
+    </button>
+  </header>
+</div>

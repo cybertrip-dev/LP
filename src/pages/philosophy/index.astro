@@ -1,33 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
-import AnnounceBanner from '../../components/AnnounceBanner.astro';
-import Philosophy from '../../components/Philosophy.astro';
-import ImageRow from '../../components/ImageRow.astro';
-import Concept from '../../components/Concept.astro';
-import VisionMission from '../../components/VisionMission.astro';
-import Footer from '../../components/Footer.astro';
-
-const lang = 'ja';
+import View from '../../views/Philosophy.astro';
 ---
 
-<Base
-  title="Philosophy — CyberTrip"
-  description="人生は、画面の外で動いている。テクノロジーで現実の体験・出会い・身体の変化を最大化するCyberTripの思想。"
-  lang={lang}
-  page="philosophy"
->
-  <AnnounceBanner lang={lang} />
-  <Header lang={lang} page="philosophy" />
-  <div class="page-hero page-hero--philosophy">
-    <div class="page-hero-inner">
-      <p class="page-hero-label">Philosophy</p>
-      <h1 class="page-hero-title">人生は、<br />画面の外で動いている。</h1>
-    </div>
-  </div>
-  <Philosophy lang={lang} />
-  <ImageRow lang={lang} />
-  <Concept lang={lang} />
-  <VisionMission lang={lang} />
-  <Footer lang={lang} />
-</Base>
+<View lang="ja" />

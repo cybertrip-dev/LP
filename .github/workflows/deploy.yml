@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # アプリの一覧はビルドのときに App Store から取る。毎日作り直して、新しく公開したアプリを翌朝までに載せる。
+  schedule:
+    - cron: '0 21 * * *' # 毎日 6:00（日本時間）
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -26,14 +30,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # App Store から取れなかったときはここで失敗し、デプロイされずに前の版が残る
       - name: Build
         run: npm run build
 
       - name: Deploy to Cloudflare (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "3"
           command: deploy
+
+  # 公開リポジトリでは、60日間コミットなどが無いと GitHub が定期実行を自動で止める。
+  # 定期実行のたびにこのワークフローを有効化し直して、止まらないようにする。
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X PUT "repos/$REPO/actions/workflows/deploy.yml/enable"

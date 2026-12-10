@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Closing from '../components/Closing.astro';
+
+interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+
+const values = isEn
+  ? [
+      {
+        title: 'Start from the lives of the people who use it.',
+        body: 'We decide what to build from people’s everyday lives and feelings — not from trends, and not by reworking what others have made.',
+      },
+      {
+        title: 'Build with integrity.',
+        body: 'We are open about prices, ads, and how we handle data. We don’t pressure people, and we don’t deceive them.',
+      },
+      {
+        title: 'Take care of what we are trusted with.',
+        body: 'Time, records, and trust. The more precious the record — a child’s growth, a prayer — the more carefully we handle it.',
+      },
+    ]
+  : [
+      {
+        title: '使う人の人生から考える。',
+        body: '流行や他社の焼き直しではなく、使う人の暮らしと気持ちから、つくるものを決める。',
+      },
+      {
+        title: '誠実につくる。',
+        body: '料金も、広告も、データの扱いも隠さない。煽らず、だまさない。',
+      },
+      {
+        title: '預かるものを大切にする。',
+        body: '時間も、記録も、信頼も。子どもの成長や祈りのように大切な記録ほど、慎重に扱う。',
+      },
+    ];
+---
+
+<Base
+  lang={lang}
+  page="philosophy"
+  title={isEn ? 'Philosophy — CyberTrip' : '理念 — CyberTrip'}
+  description={isEn
+    ? 'Technology for the journey of life. The mission, vision and values of CyberTrip, Inc.'
+    : '人生という旅に、テクノロジーで寄り添う。株式会社CyberTripのミッション・ビジョン・大切にしていること。'}
+>
+  <PageHero label="Philosophy" title={isEn ? 'Philosophy' : '理念'} />
+
+  <section class="section">
+    <div class="wrap mv">
+      <div class="mv-item">
+        <p class="eyebrow">Mission</p>
+        {
+          isEn ? (
+            <p class="mv-text reveal">Technology for the journey of life.</p>
+          ) : (
+            <p class="mv-text reveal">
+              <span class="nb">人生という旅に、</span><br /><span class="nb">テクノロジーで</span><span class="nb">寄り添う。</span>
+            </p>
+          )
+        }
+        <p class="mv-alt reveal" style="--d: 150ms" lang={isEn ? 'ja' : 'en'}>
+          {
+            isEn ? (
+              <>
+                <span class="nb">人生という旅に、</span><span class="nb">テクノロジーで寄り添う。</span>
+              </>
+            ) : (
+              'Technology for the journey of life.'
+            )
+          }
+        </p>
+      </div>
+      <div class="mv-item">
+        <p class="eyebrow">Vision</p>
+        {
+          isEn ? (
+            <p class="mv-text reveal" style="--d: 100ms">A world where every part of life has an app you can rely on.</p>
+          ) : (
+            <p class="mv-text reveal" style="--d: 100ms">
+              <span class="nb">人生のどんな場面にも、</span><br /><span class="nb">安心して頼れる</span><span class="nb">アプリがある世界。</span>
+            </p>
+          )
+        }
+        <p class="mv-alt reveal" style="--d: 250ms" lang={isEn ? 'ja' : 'en'}>
+          {
+            isEn ? (
+              <>
+                <span class="nb">人生のどんな場面にも、</span><span class="nb">安心して頼れるアプリがある世界。</span>
+              </>
+            ) : (
+              'A world where every part of life has an app you can rely on.'
+            )
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--light">
+    <div class="wrap">
+      <p class="eyebrow">Our Name</p>
+      <div class="origin reveal" aria-label="Cyber × Trip">
+        <div class="origin-word">
+          <span class="origin-en">Cyber</span>
+          <span class="origin-ja">{isEn ? 'Technology' : 'テクノロジー'}</span>
+        </div>
+        <span class="origin-x" aria-hidden="true">×</span>
+        <div class="origin-word">
+          <span class="origin-en">Trip</span>
+          <span class="origin-ja">{isEn ? 'The journey of life' : '人生という旅'}</span>
+        </div>
+      </div>
+      <p class="story reveal" style="--d: 120ms">
+        {
+          isEn
+            ? 'The name CyberTrip joins Cyber (technology) and Trip (journey). We began by building an app for travel; today we make apps of every kind. Time spent playing, learning, praying, or watching a child grow — each is part of the journey of life. We build apps that stay with people through every one of those moments, with care.'
+            : 'CyberTrip という名前は、Cyber（テクノロジー）と Trip（旅）を合わせたものです。旅のアプリをつくるために生まれた私たちは、いま、ジャンルを問わずさまざまなアプリをつくっています。遊ぶ時間も、学ぶ時間も、祈る時間も、子どもの成長を見守る時間も、人生という旅の一場面です。私たちは、その一つひとつに寄り添うアプリを、ていねいにつくります。'
+        }
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--light section--values">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Values</p>
+        <h2 class="h2 reveal">{isEn ? 'What we hold to' : '大切にしていること'}</h2>
+      </div>
+      <ol class="values">
+        {
+          values.map((value, i) => (
+            <li class="value reveal" style={`--d: ${i * 100}ms`}>
+              <span class="value-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{value.title}</h3>
+              <p>{value.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Closing lang={lang} />
+</Base>
