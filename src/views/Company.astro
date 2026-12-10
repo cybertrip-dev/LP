@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+
+const profile = isEn
+  ? [
+      { key: 'Company', value: 'CyberTrip, Inc.' },
+      { key: 'Founded', value: 'April 24, 2026' },
+      { key: 'Representative Directors', value: 'Kazuya Kumakura / Yusei Uehara' },
+      { key: 'Location', value: 'Suginami-ku, Tokyo (details on request)' },
+      { key: 'Capital', value: 'JPY 100,000' },
+      { key: 'Business', value: 'Planning, development and operation of smartphone apps and games' },
+    ]
+  : [
+      { key: '会社名', value: '株式会社CyberTrip' },
+      { key: '設立', value: '2026年4月24日' },
+      { key: '代表取締役', value: '熊倉 一哉 / 上原 裕生' },
+      { key: '所在地', value: '東京都杉並区（詳細はお問い合わせください）' },
+      { key: '資本金', value: '10万円' },
+      { key: '事業内容', value: 'スマートフォン向けアプリ・ゲームの企画・開発・運営' },
+    ];
+
+const founders = isEn
+  ? [
+      {
+        name: 'Kazuya Kumakura',
+        alt: '熊倉 一哉',
+        role: 'Co-Founder / CEO',
+        bio: 'Former engineer at an ad-tech company. Founded CyberTrip to redesign the structure of human encounters, inspired by a serendipitous meeting during travel that changed his life. Leads product strategy and business development.',
+      },
+      {
+        name: 'Yusei Uehara',
+        alt: '上原 裕生',
+        role: 'Co-Founder / CTO',
+        bio: 'B.S. in Computer Science from the University of Michigan - Ann Arbor. Former software engineer at an ad-tech company.',
+      },
+    ]
+  : [
+      {
+        name: '熊倉 一哉',
+        alt: 'Kazuya Kumakura',
+        role: 'Co-Founder / CEO',
+        bio: 'アドテクノロジー企業でエンジニアを経験。旅先での偶然の出会いが人生を変えた経験から、「出会いの構造」を再設計するためにCyberTripを創業。プロダクト戦略・事業開発を統括。',
+      },
+      {
+        name: '上原 裕生',
+        alt: 'Yusei Uehara',
+        role: 'Co-Founder / CTO',
+        bio: 'ミシガン大学アナーバー校でコンピューターサイエンスの学士号を取得。アドテク企業でソフトウェアエンジニアとして勤務経験。CTOとして事業をエンジニアリングしている。',
+      },
+    ];
+---
+
+<Base
+  lang={lang}
+  page="company"
+  title={isEn ? 'Company — CyberTrip' : '会社概要 — CyberTrip'}
+  description={isEn
+    ? 'Company profile of CyberTrip, Inc. — a company that uses technology to stay with people on the journey of life.'
+    : '株式会社CyberTripの会社概要。テクノロジー（Cyber）で、人生という旅（Trip）に寄り添う会社です。'}
+>
+  <PageHero
+    label="Company"
+    title={isEn ? 'Company' : '会社概要'}
+    lead={isEn
+      ? 'A company that uses technology (Cyber) to stay with people on the journey of life (Trip).'
+      : 'テクノロジー（Cyber）で、人生という旅（Trip）に寄り添う会社。'}
+  />
+
+  <section class="section">
+    <div class="wrap split">
+      <div><p class="eyebrow">Profile</p></div>
+      <dl class="profile reveal">
+        {
+          profile.map((row) => (
+            <div class="profile-row">
+              <dt>{row.key}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))
+        }
+        <div class="profile-row">
+          <dt>{isEn ? 'Contact' : 'お問い合わせ'}</dt>
+          <dd><a href="mailto:support@cybertrip.jp">support@cybertrip.jp</a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--light">
+    <div class="wrap split">
+      <div><p class="eyebrow">Founders</p></div>
+      <div class="founders">
+        {
+          founders.map((founder, i) => (
+            <article class="founder reveal" style={`--d: ${i * 120}ms`}>
+              <p class="founder-role">{founder.role}</p>
+              <h2 class="founder-name">{founder.name}</h2>
+              <p class="founder-alt" lang={isEn ? 'ja' : 'en'}>
+                {founder.alt}
+              </p>
+              <p class="founder-bio">{founder.bio}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2 class="h2 reveal">{isEn ? 'Get in touch' : 'お問い合わせ'}</h2>
+      <p class="lead reveal" style="--d: 120ms">
+        {isEn
+          ? 'For recruiting, partnerships, press, or questions about our apps, please email us.'
+          : '採用・提携・取材、アプリについてのお問い合わせは、メールでご連絡ください。'}
+      </p>
+      <a class="btn reveal" style="--d: 200ms" href="mailto:support@cybertrip.jp">support@cybertrip.jp</a>
+    </div>
+  </section>
+</Base>

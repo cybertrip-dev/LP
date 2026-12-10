@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NewsList from '../components/NewsList.astro';
+import { getNews } from '../lib/news';
+
+interface Props {
+  lang: 'ja' | 'en';
+  /** news: お知らせ / notice: 公告 */
+  kind: 'news' | 'notice';
+}
+
+const { lang, kind } = Astro.props;
+const isEn = lang === 'en';
+const isNotice = kind === 'notice';
+
+const items = (await getNews()).filter((item) => (isNotice ? item.data.category === 'notice' : item.data.category !== 'notice'));
+
+const text = isNotice
+  ? isEn
+    ? {
+        title: 'Public Notice',
+        lead: 'Statutory public notices of CyberTrip, Inc.',
+        empty: 'There are no public notices at the moment.',
+        description: 'Statutory public notices of CyberTrip, Inc., such as financial statements.',
+      }
+    : {
+        title: '公告',
+        lead: '株式会社CyberTripの法定公告を掲載しています。',
+        empty: '現在、掲載中の公告はありません。',
+        description: '株式会社CyberTripの公告ページ。決算公告等の法定公告を掲載しています。',
+      }
+  : isEn
+    ? {
+        title: 'News',
+        lead: 'News from CyberTrip, Inc.',
+        empty: 'There is no news at the moment.',
+        description: 'News from CyberTrip, Inc.',
+      }
+    : {
+        title: 'お知らせ',
+        lead: '株式会社CyberTripからのお知らせです。',
+        empty: '現在、お知らせはありません。',
+        description: '株式会社CyberTripからのお知らせ一覧。',
+      };
+---
+
+<Base lang={lang} page={kind} title={`${text.title} — CyberTrip`} description={text.description}>
+  <PageHero label={isNotice ? 'Public Notice' : 'News'} title={text.title} lead={text.lead} />
+
+  <section class="section">
+    <div class="wrap">
+      {items.length > 0 ? <NewsList items={items} lang={lang} pdf={isNotice} /> : <p class="empty">{text.empty}</p>}
+    </div>
+  </section>
+</Base>

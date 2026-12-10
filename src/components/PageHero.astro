@@ -1,0 +1,22 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="backdrop" aria-hidden="true">
+    <span class="ring ring--outer"></span>
+    <span class="ring ring--inner"></span>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow reveal">{label}</p>
+    <h1 class="page-title reveal" style="--d: 120ms">{title}</h1>
+    {lead && <p class="page-lead reveal" style="--d: 240ms">{lead}</p>}
+    <slot />
+  </div>
+</section>

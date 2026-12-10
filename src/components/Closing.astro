@@ -8,18 +8,21 @@ const isEn = lang === 'en';
 ---
 
 <section class="closing">
-  <div class="closing-aurora">
-    <div class="closing-blob closing-blob--1"></div>
-    <div class="closing-blob closing-blob--2"></div>
-  </div>
-  <p class="closing-text text-highlight-scroll">
-    {isEn
-      ? 'The moment you close this page and look up, your CyberTrip begins.'
-      : 'このページを閉じ、顔を上げた瞬間に、あなたのCyberTripは始まります。'}
-  </p>
-  <div class="closing-cta fade-up">
-    <a href={`${isEn ? '/en' : ''}/drift/`} class="btn-pill btn-pill--accent magnetic-btn">
-      <span class="magnetic-btn-text">{isEn ? 'Discover Drift' : 'Drift を知る'} <span class="arrow">&rarr;</span></span>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="closing-text reveal">
+      {
+        isEn ? (
+          'Close this page, and carry on with your journey.'
+        ) : (
+          <>
+            <span class="nb">このページを閉じたら、</span><span class="nb">あなたの旅の続きへ。</span>
+          </>
+        )
+      }
+    </p>
+    <a class="btn reveal" style="--d: 150ms" href={`${isEn ? '/en' : ''}/apps/`}>
+      {isEn ? 'See our apps' : 'アプリを見る'}
     </a>
   </div>
 </section>

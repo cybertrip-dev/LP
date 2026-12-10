@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  items: CollectionEntry<'news'>[];
+  lang: 'ja' | 'en';
+  /** 公告は PDF へのリンクを付ける */
+  pdf?: boolean;
+}
+
+const { items, lang, pdf = false } = Astro.props;
+const isEn = lang === 'en';
+const base = isEn ? '/en' : '';
+---
+
+<ul class="news">
+  {
+    items.map((item) => {
+      const title = isEn ? (item.data.title_en ?? item.data.title) : item.data.title;
+      const badge = isEn ? (item.data.badge_en ?? item.data.badge) : item.data.badge;
+      const linkText = isEn ? (item.data.link_text_en ?? item.data.link_text) : item.data.link_text;
+      const href = item.data.link ? `${base}${item.data.link}` : undefined;
+      return (
+        <li class="news-item">
+          <time class="news-date" datetime={item.data.date}>
+            {item.data.date.replaceAll('-', '.')}
+          </time>
+          <div class="news-body">
+            {badge && <span class="news-badge">{badge}</span>}
+            <span>{title}</span>
+            {pdf && (
+              <a class="news-link" href={`/notices/${item.id}.pdf`} target="_blank" rel="noopener">
+                PDF
+              </a>
+            )}
+            {href && linkText && (
+              <a class="news-link" href={href}>
+                {linkText}
+              </a>
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

@@ -1,0 +1,23 @@
+# Drift のページと Drift 用の規約類は、legal リポジトリ（GitHub Pages）へ移した。
+# Play Console などに登録された古い URL を壊さないよう、消さずに 301 で転送する。
+# 末尾の / の有無がそろうとは限らないので、両方の形を書く。
+/drift https://cybertrip-dev.github.io/legal/drift/ 301
+/drift/ https://cybertrip-dev.github.io/legal/drift/ 301
+/terms https://cybertrip-dev.github.io/legal/drift/terms.html 301
+/terms/ https://cybertrip-dev.github.io/legal/drift/terms.html 301
+/child-safety https://cybertrip-dev.github.io/legal/drift/guidelines.html 301
+/child-safety/ https://cybertrip-dev.github.io/legal/drift/guidelines.html 301
+/external-transmission https://cybertrip-dev.github.io/legal/drift/external-transmission.html 301
+/external-transmission/ https://cybertrip-dev.github.io/legal/drift/external-transmission.html 301
+/account-deletion https://cybertrip-dev.github.io/legal/drift/account-deletion.html 301
+/account-deletion/ https://cybertrip-dev.github.io/legal/drift/account-deletion.html 301
+/en/drift https://cybertrip-dev.github.io/legal/drift/en/ 301
+/en/drift/ https://cybertrip-dev.github.io/legal/drift/en/ 301
+/en/terms https://cybertrip-dev.github.io/legal/drift/en/terms.html 301
+/en/terms/ https://cybertrip-dev.github.io/legal/drift/en/terms.html 301
+/en/child-safety https://cybertrip-dev.github.io/legal/drift/en/guidelines.html 301
+/en/child-safety/ https://cybertrip-dev.github.io/legal/drift/en/guidelines.html 301
+/en/external-transmission https://cybertrip-dev.github.io/legal/drift/en/external-transmission.html 301
+/en/external-transmission/ https://cybertrip-dev.github.io/legal/drift/en/external-transmission.html 301
+/en/account-deletion https://cybertrip-dev.github.io/legal/drift/en/account-deletion.html 301
+/en/account-deletion/ https://cybertrip-dev.github.io/legal/drift/en/account-deletion.html 301

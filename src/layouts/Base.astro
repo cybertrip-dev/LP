@@ -1,4 +1,8 @@
 ---
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -8,66 +12,109 @@ interface Props {
 
 const { title, description, lang, page = 'home' } = Astro.props;
 const isEn = lang === 'en';
-const basePath = isEn ? '/en' : '';
-const siteUrl = 'https://cybertrip.co.jp';
-const ogImage = `${siteUrl}/og-image.png`;
-const currentUrl = `${siteUrl}${Astro.url.pathname}`;
+
+const site = 'https://cybertrip.jp';
+const path = Astro.url.pathname;
+// 同じページの日本語版と英語版（言語の切り替えと hreflang に使う）
+const jaPath = path === '/en' || path === '/en/' ? '/' : path.startsWith('/en/') ? path.slice(3) : path;
+const enPath = jaPath === '/' ? '/en/' : `/en${jaPath}`;
+const canonical = `${site}${path}`;
+
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@400;500&display=swap';
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang={lang}>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>
-  <meta name="description" content={description}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="ja" href={`${site}${jaPath}`} />
+    <link rel="alternate" hreflang="en" href={`${site}${enPath}`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}${jaPath}`} />
 
-  <!-- OGP / Social -->
-  <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  <meta property="og:image" content={ogImage}>
-  <meta property="og:url" content={currentUrl}>
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="CyberTrip">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={title}>
-  <meta name="twitter:description" content={description}>
-  <meta name="twitter:image" content={ogImage}>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CyberTrip" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og-image.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={isEn ? 'en_US' : 'ja_JP'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0e18" />
 
-  <link rel="alternate" hreflang="ja" href={`https://cybertrip.co.jp/ja/`}>
-  <link rel="alternate" hreflang="en" href={`https://cybertrip.co.jp/en/`}>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
 
-  <!-- Favicon / Touch Icons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-</head>
-<body class:list={[{ en: isEn }, 'has-banner']} data-page={page}>
-  <!-- Page Load Curtain -->
-  <div class="page-curtain" id="pageCurtain">
-    <img src="/icon.png" alt="" class="page-curtain-logo" width="48" height="48" />
-  </div>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
 
-  <!-- Scroll Progress Bar -->
-  <div class="scroll-progress" id="scrollProgress"></div>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body class:list={[lang, `page-${page}`]}>
+    <a class="skip" href="#main">{isEn ? 'Skip to content' : '本文へ移動'}</a>
+    <Header lang={lang} page={page} jaPath={jaPath} enPath={enPath} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} jaPath={jaPath} enPath={enPath} />
 
-  <!-- Cursor Glow -->
-  <div class="cursor-glow" id="cursorGlow"></div>
+    <script>
+      // ヘッダー: スクロールしたら背景を敷く
+      const masthead = document.querySelector<HTMLElement>('[data-masthead]');
+      const onScroll = () => masthead?.classList.toggle('is-scrolled', window.scrollY > 24);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
 
-  <slot />
+      // スマートフォンのメニュー
+      const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+      const setMenu = (open: boolean) => {
+        document.body.classList.toggle('menu-open', open);
+        if (!toggle) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', (open ? toggle.dataset.close : toggle.dataset.open) ?? '');
+      };
+      toggle?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+      document.querySelectorAll('#site-nav a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenu(false);
+      });
 
-  <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-  <script is:inline src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
-  <script is:inline src="/scripts/main.js"></script>
-  <script is:inline src="/scripts/premium-animations.js"></script>
-</body>
+      // 固定したお知らせの帯は、閉じたらそのタブの間は出さない
+      const announce = document.querySelector<HTMLElement>('[data-announce]');
+      if (announce) {
+        if (sessionStorage.getItem('announce-closed') === announce.dataset.announce) announce.hidden = true;
+        announce.querySelector('button')?.addEventListener('click', () => {
+          announce.hidden = true;
+          sessionStorage.setItem('announce-closed', announce.dataset.announce ?? '');
+        });
+      }
+
+      // 画面に入った要素をゆっくり表示する
+      const targets = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
+        );
+        targets.forEach((el) => observer.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
 </html>
-
-<style is:global>
-  @import '../styles/global.css';
-  @import '../styles/premium-animations.css';
-</style>

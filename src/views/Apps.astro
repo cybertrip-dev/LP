@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AppGrid from '../components/AppGrid.astro';
+import { getApps } from '../lib/apps';
+
+interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const apps = await getApps(lang);
+---
+
+<Base
+  lang={lang}
+  page="apps"
+  title={isEn ? 'Apps — CyberTrip' : 'アプリ — CyberTrip'}
+  description={isEn ? 'Apps and games by CyberTrip, Inc.' : '株式会社CyberTripが公開しているアプリとゲーム。'}
+>
+  <PageHero
+    label="Apps"
+    title={isEn ? 'Apps' : 'アプリ'}
+    lead={isEn
+      ? 'Apps by CyberTrip, Inc. on the App Store. Some are also available on Google Play.'
+      : '株式会社CyberTripが App Store で公開しているアプリです。一部のアプリは Google Play でも公開しています。'}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <AppGrid apps={apps} lang={lang} />
+      <div class="section-foot">
+        <a class="text-link text-link--ext" href="https://play.google.com/store/apps/developer?id=CyberTrip" target="_blank" rel="noopener">
+          {isEn ? 'Google Play' : 'Google Play で見る'}
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
