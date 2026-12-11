@@ -1,8 +1,16 @@
 // 公開中のアプリを、ビルドのときに App Store の公開 API から取る。
 // App Store に出ているものだけが並ぶので、準備中・開発中のアプリは何もしなくても載らない。
 // 取れなかったときはビルドを止める（デプロイされず、前の版のまま残る）。
+// 英語ページも日本語ページも、どちらかの国でしか出していないアプリまで全部並べる。
 
 const ARTIST_ID = 6774241629; // App Store の開発元「CYBERTRIP, INC.」
+
+// App Store に出ていても、一覧に載せないアプリ（App Store の ID）。
+// 完成度を上げるまで、オーナーの判断で外している（2026-12-11）。載せるときは行を消す。
+const HIDDEN = new Set<number>([
+  6788815326, // HIVEBREAKER - Drone Climb
+  6793910050, // RUSH-HOUR RELAY
+]);
 
 export interface StoreApp {
   id: number;
@@ -29,33 +37,52 @@ interface LookupResult {
   releaseDate: string;
 }
 
+interface Source {
+  /** App Store の国 */
+  country: 'jp' | 'us';
+  /** 名前の言語。無ければその国の既定 */
+  lang?: 'en_us';
+}
+
+// その言語の国のストアを基本に、もう一方の国だけで出しているアプリを足す。
+// 英語ページの Oriru のように、日本だけで配信しているアプリは、日本のストアの英語名で載せる。
+const SOURCES: Record<'ja' | 'en', [Source, Source]> = {
+  ja: [{ country: 'jp' }, { country: 'us' }],
+  en: [{ country: 'us' }, { country: 'jp', lang: 'en_us' }],
+};
+
 const cache = new Map<string, Promise<StoreApp[]>>();
 
-/** 日本語ページは日本の App Store、英語ページは米国の App Store から取る */
-export function getApps(lang: 'ja' | 'en'): Promise<StoreApp[]> {
-  const country = lang === 'en' ? 'us' : 'jp';
-  let apps = cache.get(country);
+export async function getApps(lang: 'ja' | 'en'): Promise<StoreApp[]> {
+  const [primary, secondary] = await Promise.all(SOURCES[lang].map(loadCached));
+  if (primary.length === 0) throw new Error(`App Store のアプリが0件（${SOURCES[lang][0].country}）`);
+  const seen = new Set(primary.map((app) => app.id));
+  return [...primary, ...secondary.filter((app) => !seen.has(app.id))]
+    .filter((app) => !HIDDEN.has(app.id))
+    .sort((a, b) => b.released.localeCompare(a.released) || b.id - a.id);
+}
+
+function loadCached(source: Source): Promise<StoreApp[]> {
+  const key = `${source.country}:${source.lang ?? ''}`;
+  let apps = cache.get(key);
   if (!apps) {
-    apps = load(country);
-    cache.set(country, apps);
+    apps = load(source);
+    cache.set(key, apps);
   }
   return apps;
 }
 
-async function load(country: string): Promise<StoreApp[]> {
-  const url = `https://itunes.apple.com/lookup?id=${ARTIST_ID}&entity=software&country=${country}&limit=200`;
+async function load({ country, lang }: Source): Promise<StoreApp[]> {
+  const url = `https://itunes.apple.com/lookup?id=${ARTIST_ID}&entity=software&country=${country}${lang ? `&lang=${lang}` : ''}&limit=200`;
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = (await res.json()) as { results?: LookupResult[] };
-      const apps = (body.results ?? [])
+      return (body.results ?? [])
         .filter((r) => r.wrapperType === 'software' && r.kind === 'software' && r.artistId === ARTIST_ID)
-        .map(toApp)
-        .sort((a, b) => b.released.localeCompare(a.released) || b.id - a.id);
-      if (apps.length === 0) throw new Error('アプリが0件');
-      return apps;
+        .map(toApp);
     } catch (error) {
       lastError = error;
       if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 3000));

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { prefix } from '../lib/i18n';
 
 interface Props {
   items: CollectionEntry<'news'>[];
@@ -10,7 +11,7 @@ interface Props {
 
 const { items, lang, pdf = false } = Astro.props;
 const isEn = lang === 'en';
-const base = isEn ? '/en' : '';
+const base = prefix(lang);
 ---
 
 <ul class="news">
@@ -19,6 +20,7 @@ const base = isEn ? '/en' : '';
       const title = isEn ? (item.data.title_en ?? item.data.title) : item.data.title;
       const badge = isEn ? (item.data.badge_en ?? item.data.badge) : item.data.badge;
       const linkText = isEn ? (item.data.link_text_en ?? item.data.link_text) : item.data.link_text;
+      const summary = isEn ? (item.data.summary_en ?? item.data.summary) : item.data.summary;
       const href = item.data.link ? `${base}${item.data.link}` : undefined;
       return (
         <li class="news-item">
@@ -27,7 +29,7 @@ const base = isEn ? '/en' : '';
           </time>
           <div class="news-body">
             {badge && <span class="news-badge">{badge}</span>}
-            <span>{title}</span>
+            <span class="news-title">{title}</span>
             {pdf && (
               <a class="news-link" href={`/notices/${item.id}.pdf`} target="_blank" rel="noopener">
                 PDF
@@ -38,6 +40,7 @@ const base = isEn ? '/en' : '';
                 {linkText}
               </a>
             )}
+            {summary && <p class="news-summary">{summary}</p>}
           </div>
         </li>
       );

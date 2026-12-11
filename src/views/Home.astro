@@ -5,6 +5,7 @@ import Closing from '../components/Closing.astro';
 import NewsList from '../components/NewsList.astro';
 import { getApps } from '../lib/apps';
 import { getNews } from '../lib/news';
+import { prefix } from '../lib/i18n';
 
 interface Props {
   lang: 'ja' | 'en';
@@ -12,7 +13,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const isEn = lang === 'en';
-const base = isEn ? '/en' : '';
+const base = prefix(lang);
 
 const apps = await getApps(lang);
 const news = (await getNews()).filter((item) => item.data.category !== 'notice').slice(0, 3);

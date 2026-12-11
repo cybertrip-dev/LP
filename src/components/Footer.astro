@@ -1,4 +1,6 @@
 ---
+import { prefix } from '../lib/i18n';
+
 interface Props {
   lang: 'ja' | 'en';
   jaPath: string;
@@ -7,7 +9,7 @@ interface Props {
 
 const { lang, jaPath, enPath } = Astro.props;
 const isEn = lang === 'en';
-const base = isEn ? '/en' : '';
+const base = prefix(lang);
 const year = new Date().getFullYear();
 ---
 
