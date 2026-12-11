@@ -1301,6 +1301,11 @@ a {
   color: var(--on-light-mute);
 }
 
+/* 見出しの最後の1〜2文字だけが次の行に落ちないよう、行の長さをそろえる */
+.news-title {
+  text-wrap: balance;
+}
+
 .news-summary {
   flex-basis: 100%;
   max-width: 40rem;
@@ -1558,7 +1563,7 @@ a {
 }
 
 /* 見出しと短い文は、文節の切れ目で折り返す（対応しないブラウザでは従来どおり） */
-:lang(ja) :is(.display, .h2, .page-title, .page-lead, .mv-text, .closing-text, .value h3, .value p, .founder-bio, .contact .lead, .app-tag, .news-summary),
+:lang(ja) :is(.display, .h2, .page-title, .page-lead, .mv-text, .closing-text, .value h3, .value p, .founder-bio, .contact .lead, .app-tag, .news-title, .news-summary),
 :is(.hero-alt, .mv-alt, .founder-alt, .footer-mission):lang(ja) {
   word-break: auto-phrase;
 }

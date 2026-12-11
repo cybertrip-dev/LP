@@ -29,7 +29,7 @@ const base = prefix(lang);
           </time>
           <div class="news-body">
             {badge && <span class="news-badge">{badge}</span>}
-            <span>{title}</span>
+            <span class="news-title">{title}</span>
             {pdf && (
               <a class="news-link" href={`/notices/${item.id}.pdf`} target="_blank" rel="noopener">
                 PDF
