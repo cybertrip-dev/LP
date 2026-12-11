@@ -1,4 +1,6 @@
 ---
+import { prefix } from '../lib/i18n';
+
 interface Props {
   lang: 'ja' | 'en';
 }
@@ -21,7 +23,7 @@ const isEn = lang === 'en';
         )
       }
     </p>
-    <a class="btn reveal" style="--d: 150ms" href={`${isEn ? '/en' : ''}/apps/`}>
+    <a class="btn reveal" style="--d: 150ms" href={`${prefix(lang)}/apps/`}>
       {isEn ? 'See our apps' : 'アプリを見る'}
     </a>
   </div>

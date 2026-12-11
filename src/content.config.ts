@@ -9,6 +9,9 @@ const news = defineCollection({
     date: z.string(),
     badge: z.string().optional(),
     badge_en: z.string().optional(),
+    /** 見出しの下に出す短い説明 */
+    summary: z.string().optional(),
+    summary_en: z.string().optional(),
     link: z.string().optional(),
     link_text: z.string().optional(),
     link_text_en: z.string().optional(),

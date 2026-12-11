@@ -15,6 +15,8 @@ news:
 		'date: "$(TODAY)"' \
 		'badge: "New"' \
 		'badge_en: "New"' \
+		'summary: ""' \
+		'summary_en: ""' \
 		'link: ""' \
 		'link_text: "詳しく見る"' \
 		'link_text_en: "Learn more"' \

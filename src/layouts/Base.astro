@@ -2,6 +2,7 @@
 import '../styles/site.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { localePaths } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -15,9 +16,8 @@ const isEn = lang === 'en';
 
 const site = 'https://cybertrip.jp';
 const path = Astro.url.pathname;
-// 同じページの日本語版と英語版（言語の切り替えと hreflang に使う）
-const jaPath = path === '/en' || path === '/en/' ? '/' : path.startsWith('/en/') ? path.slice(3) : path;
-const enPath = jaPath === '/' ? '/en/' : `/en${jaPath}`;
+// 同じページの英語版と日本語版（言語の切り替えと hreflang に使う）。英語が標準
+const { en: enPath, ja: jaPath } = localePaths(path);
 const canonical = `${site}${path}`;
 
 const fonts =
@@ -34,7 +34,7 @@ const fonts =
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="ja" href={`${site}${jaPath}`} />
     <link rel="alternate" hreflang="en" href={`${site}${enPath}`} />
-    <link rel="alternate" hreflang="x-default" href={`${site}${jaPath}`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}${enPath}`} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CyberTrip" />

@@ -1,6 +1,6 @@
 # CyberTrip Corporate Website
 
-https://cybertrip.jp — Astro v6 製の株式会社CyberTrip のコーポレートサイト。日本語（`/`）と英語（`/en/`）。
+https://cybertrip.jp — Astro v6 製の株式会社CyberTrip のコーポレートサイト。英語が標準（`/`）で、日本語は `/ja/` の下。
 
 理念は「人生という旅に、テクノロジーで寄り添う。」。アプリのジャンルで分類しない。
 
@@ -25,11 +25,12 @@ npm run build   # dist/ に出力（ビルドには App Store への接続が要
 | `/privacy/` | 会社全体のプライバシーポリシー | `src/pages/privacy/` |
 | `/tokushoho/` | 特定商取引法に基づく表記 | `src/pages/tokushoho/` |
 
-英語版は `/en/…` の同じ名前。ページの中身は `src/views/` にあり、日英で同じ部品を使って文言だけを切り替える。
+上の URL は英語版。日本語版は `/ja/…` の同じ名前（例: `/ja/company/`）。ページの中身は `src/views/` にあり、日英で同じ部品を使って文言だけを切り替える。言語ごとの URL の決め方は `src/lib/i18n.ts` の1か所。
 
 ### アプリの一覧は App Store から自動で作る
 
-- ビルドのときに App Store の公開 API（開発元 ID `6774241629`）から、公開中のアプリの名前・アイコン・リンク・公開日を取る（`src/lib/apps.ts`）。日本語版は日本の App Store、英語版は米国の App Store。
+- ビルドのときに App Store の公開 API（開発元 ID `6774241629`）から、公開中のアプリの名前・アイコン・リンク・公開日を取る（`src/lib/apps.ts`）。
+- 日本語版は日本の App Store、英語版は米国の App Store の名前で並べる。片方の国でしか出していないアプリ（Oriru は日本だけ）も、両方の版に載る。英語版の Oriru は、日本のストアの英語名で載せる。
 - App Store に出ているものだけが並ぶので、準備中・開発中のアプリは何もしなくても載らない。新しく公開したアプリは、翌朝の自動ビルドで載る。
 - アイコンはビルド時に取り込み、自サイトから配信する。
 - 取れなかったときはビルドが失敗し、デプロイされずに前の版が残る。
@@ -37,6 +38,8 @@ npm run build   # dist/ に出力（ビルドには App Store への接続が要
 ### 古い URL の転送
 
 Drift のページと Drift 用の規約類（利用規約・児童安全・外部送信・アカウント削除）は legal リポジトリ（GitHub Pages）へ移した。古い URL は `public/_redirects` で legal の Drift ページへ 301 転送している。Play Console などに登録された URL を壊さないため、転送は消さない。
+
+2026-12-11 に英語を標準にした。それまでの英語ページの URL（`/en/…`）は、同じページ（`/…`）へ 301 で転送している。
 
 ## デプロイ
 
@@ -71,6 +74,8 @@ title_en: "We have moved our office"
 date: "2027-01-15"
 badge: "News"
 badge_en: "News"
+summary: "新しいオフィスの住所をお知らせします。"
+summary_en: "Here is the address of our new office."
 link: "/company/"
 link_text: "詳しく見る"
 link_text_en: "Learn more"
@@ -101,8 +106,8 @@ category: "notice"
 
 | `category` | 表示ページ | 用途 |
 |---|---|---|
-| `"news"` | `/news/`（`/en/news/`）とトップ | 会社のお知らせ（採用、移転など） |
-| `"notice"` | `/notice/`（`/en/notice/`） | 決算公告、合併公告など法定公告 |
+| `"news"` | `/news/`（`/ja/news/`）とトップ | 会社のお知らせ（採用、移転など） |
+| `"notice"` | `/notice/`（`/ja/notice/`） | 決算公告、合併公告など法定公告 |
 
 ### Frontmatter フィールド
 
@@ -113,7 +118,9 @@ category: "notice"
 | `date` | Yes | 日付（YYYY-MM-DD）。新しい順にソート |
 | `badge` | No | バッジテキスト（例: "News", "公告"） |
 | `badge_en` | No | 英語版バッジ |
-| `link` | No | リンク先パス（英語版では `/en` が自動で付く） |
+| `summary` | No | 見出しの下に出す短い説明 |
+| `summary_en` | No | 英語版の説明 |
+| `link` | No | リンク先パス（日本語版では `/ja` が自動で付く） |
 | `link_text` | No | リンクテキスト |
 | `link_text_en` | No | 英語版リンクテキスト |
 | `pinned` | No | `true` で全ページ上部の帯に表示 |
@@ -133,7 +140,7 @@ src/
   content/news/   # お知らせ・公告の MD ファイル
   layouts/        # Base レイアウト（head・OGP・hreflang）
   lib/            # App Store からの取得（apps.ts）・お知らせの読み込み（news.ts）
-  pages/          # URL ごとの入口（英語版は pages/en/）
+  pages/          # URL ごとの入口（日本語版は pages/ja/）
   styles/         # site.css（デザインの全部）
   views/          # 各ページの中身（日英共通）
 public/

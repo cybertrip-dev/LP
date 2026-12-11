@@ -21,3 +21,8 @@
 /en/external-transmission/ https://cybertrip-dev.github.io/legal/drift/en/external-transmission.html 301
 /en/account-deletion https://cybertrip-dev.github.io/legal/drift/en/account-deletion.html 301
 /en/account-deletion/ https://cybertrip-dev.github.io/legal/drift/en/account-deletion.html 301
+
+# 2026-12-11 から英語がルート（/）、日本語は /ja/ の下。
+# それまでの英語ページの URL（/en/...）は、同じページへ転送する。上の Drift の古い英語の URL を先に書いておく。
+/en / 301
+/en/* /:splat 301
