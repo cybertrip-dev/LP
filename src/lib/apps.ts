@@ -5,6 +5,13 @@
 
 const ARTIST_ID = 6774241629; // App Store の開発元「CYBERTRIP, INC.」
 
+// App Store に出ていても、一覧に載せないアプリ（App Store の ID）。
+// 完成度を上げるまで、オーナーの判断で外している（2026-12-11）。載せるときは行を消す。
+const HIDDEN = new Set<number>([
+  6788815326, // HIVEBREAKER - Drone Climb
+  6793910050, // RUSH-HOUR RELAY
+]);
+
 export interface StoreApp {
   id: number;
   /** 名前の本体（例: "MindForge"） */
@@ -50,9 +57,9 @@ export async function getApps(lang: 'ja' | 'en'): Promise<StoreApp[]> {
   const [primary, secondary] = await Promise.all(SOURCES[lang].map(loadCached));
   if (primary.length === 0) throw new Error(`App Store のアプリが0件（${SOURCES[lang][0].country}）`);
   const seen = new Set(primary.map((app) => app.id));
-  return [...primary, ...secondary.filter((app) => !seen.has(app.id))].sort(
-    (a, b) => b.released.localeCompare(a.released) || b.id - a.id,
-  );
+  return [...primary, ...secondary.filter((app) => !seen.has(app.id))]
+    .filter((app) => !HIDDEN.has(app.id))
+    .sort((a, b) => b.released.localeCompare(a.released) || b.id - a.id);
 }
 
 function loadCached(source: Source): Promise<StoreApp[]> {

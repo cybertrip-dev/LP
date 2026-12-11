@@ -9,9 +9,11 @@ interface Props {
 
 const { apps, lang } = Astro.props;
 const isEn = lang === 'en';
+// 2本・4本のときは2列にして、最後の段に1本だけ残らないようにする
+const pairs = apps.length === 2 || apps.length === 4;
 ---
 
-<ul class="apps">
+<ul class:list={['apps', { 'apps--pairs': pairs }]}>
   {
     apps.map((app, i) => (
       <li class="reveal" style={`--d: ${Math.min(i, 5) * 90}ms`}>

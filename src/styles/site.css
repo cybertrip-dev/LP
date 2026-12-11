@@ -846,6 +846,10 @@ a {
   border-top: 1px solid var(--rule);
 }
 
+.apps--pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .apps li {
   border-bottom: 1px solid var(--rule);
 }
