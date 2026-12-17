@@ -8,7 +8,6 @@ const ARTIST_ID = 6774241629; // App Store の開発元「CYBERTRIP, INC.」
 // App Store に出ていても、一覧に載せないアプリ（App Store の ID）。
 // 完成度を上げるまで、オーナーの判断で外している（2026-12-11）。載せるときは行を消す。
 const HIDDEN = new Set<number>([
-  6788815326, // HIVEBREAKER - Drone Climb
   6793910050, // RUSH-HOUR RELAY
 ]);
 
@@ -72,17 +71,28 @@ function loadCached(source: Source): Promise<StoreApp[]> {
   return apps;
 }
 
+// どのアプリを出しているかは開発元で引き、名前・アイコンはアプリの ID で引き直す。
+// 開発元で引いた結果は、名前やアイコンを変えたあとも古いままのことがあるため
+// （2026-12-17、HIVEBREAKER 2.0.0 が日本のストアだけ旧名・旧アイコンで返ってきた）。
 async function load({ country, lang }: Source): Promise<StoreApp[]> {
-  const url = `https://itunes.apple.com/lookup?id=${ARTIST_ID}&entity=software&country=${country}${lang ? `&lang=${lang}` : ''}&limit=200`;
+  const store = `country=${country}${lang ? `&lang=${lang}` : ''}`;
+  const listed = await lookup(`id=${ARTIST_ID}&entity=software&limit=200&${store}`, country);
+  if (listed.length === 0) return [];
+  const ids = listed.map((r) => r.trackId).join(',');
+  return (await lookup(`id=${ids}&${store}`, country)).map(toApp);
+}
+
+async function lookup(query: string, country: string): Promise<LookupResult[]> {
+  const url = `https://itunes.apple.com/lookup?${query}`;
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = (await res.json()) as { results?: LookupResult[] };
-      return (body.results ?? [])
-        .filter((r) => r.wrapperType === 'software' && r.kind === 'software' && r.artistId === ARTIST_ID)
-        .map(toApp);
+      return (body.results ?? []).filter(
+        (r) => r.wrapperType === 'software' && r.kind === 'software' && r.artistId === ARTIST_ID,
+      );
     } catch (error) {
       lastError = error;
       if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
