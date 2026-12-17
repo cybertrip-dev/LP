@@ -5,11 +5,8 @@
 
 const ARTIST_ID = 6774241629; // App Store の開発元「CYBERTRIP, INC.」
 
-// App Store に出ていても、一覧に載せないアプリ（App Store の ID）。
-// 完成度を上げるまで、オーナーの判断で外している（2026-12-11）。載せるときは行を消す。
-const HIDDEN = new Set<number>([
-  6793910050, // RUSH-HOUR RELAY
-]);
+// App Store に出ていても、一覧に載せないアプリ（App Store の ID）。外すときは ID を足し、載せるときは行を消す。
+const HIDDEN = new Set<number>([]);
 
 export interface StoreApp {
   id: number;
